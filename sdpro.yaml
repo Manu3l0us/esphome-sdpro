@@ -52,7 +52,7 @@ light:
     id: backlight
     name: Backlight
     output: backlight_pwm
-    restore_mode: RESTORE_DEFAULT_ON  # last state and brightness
+    restore_mode: RESTORE_AND_ON   # last brightness, always on
     default_transition_length: 0s
 
 geekmagic_frame:

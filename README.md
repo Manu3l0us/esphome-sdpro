@@ -43,11 +43,8 @@ Do not share it.
 2. Install geekmagic-hacs in Home Assistant and add the clock by that address.
 3. Leave animations off: only 240x240 baseline JPEGs are accepted.
 
-After a power cut the clock starts with its last saved brightness, or stays off if it
-was off. A change is saved within about a minute. With `ha-brightness.yaml`, it then
-takes the brightness from Home Assistant as soon as it connects: set
-`brightness_entity` to the display's Brightness entity from geekmagic-hacs, as in
-`example.yaml`.
+The clock comes back with its last brightness after a power cut. A change is saved
+within about a minute.
 
 There is no fallback hotspot. Before you change your WiFi name or password, install
 an update with the new ones. Otherwise the clock stays offline until the old network

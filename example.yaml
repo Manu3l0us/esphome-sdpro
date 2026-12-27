@@ -6,12 +6,10 @@ substitutions:
   wifi_ssid: !secret wifi_ssid
   wifi_password: !secret wifi_password
   api_key: !secret sdpro_api_key
-  # The display's Brightness entity from geekmagic-hacs, for ha-brightness.yaml below
-  brightness_entity: number.my_display_brightness
 
 packages:
   sdpro:
     url: https://github.com/Manu3l0us/esphome-sdpro
     ref: main
-    files: [sdpro.yaml, ha-brightness.yaml]  # the second one is optional
+    files: [sdpro.yaml]
     refresh: 0s                    # check GitHub on every build
