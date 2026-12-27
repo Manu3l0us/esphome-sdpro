@@ -16,16 +16,12 @@ uptime, free memory and frame draw time, and a restart button.
 
 `sdpro.yaml` was last built with ESPHome 2026.12.2.
 
-1. Clone this repository and create your secrets file:
-
-   ```
-   git clone https://github.com/Manu3l0us/esphome-sdpro.git
-   cd esphome-sdpro
-   cp secrets.yaml.example secrets.yaml
-   ```
-
-2. Fill in `secrets.yaml`.
-3. Build the firmware with `esphome compile sdpro.yaml`.
+1. Copy [`example.yaml`](example.yaml) to your ESPHome config folder as `sdpro.yaml`.
+   In the ESPHome dashboard, create a device and paste it in.
+2. Add the values from [`secrets.yaml.example`](secrets.yaml.example) to your
+   `secrets.yaml`.
+3. Build the firmware with `esphome compile sdpro.yaml`, or **Install** in the
+   dashboard.
 4. Flash the resulting `firmware.bin`. Check first that your clock has the same
    hardware and pins as in `sdpro.yaml`, and that you have a way to restore it:
    flashing replaces the original firmware.
@@ -34,11 +30,11 @@ uptime, free memory and frame draw time, and a restart button.
    firmware and SmartClock-OSS refuse ESPHome's default, `dout`.
 5. Once the clock runs ESPHome, update it with `esphome run sdpro.yaml`.
 
-`sdpro.yaml` gets the component from this repository on GitHub, so that file and
-`secrets.yaml` are all you need. To build your own changes to the component, set
-`source` in `sdpro.yaml` to `{type: local, path: components}`.
+Your file gets [the full config](sdpro.yaml) and the component from GitHub. It must
+set the substitutions `wifi_ssid`, `wifi_password` and `api_key`; `name` and
+`friendly_name` are optional. Other settings you add are merged with the full config.
 
-The compiled `.bin` contains your WiFi and hotspot passwords in readable form.
+The compiled `.bin` contains your WiFi password in readable form.
 Do not share it.
 
 ## Use
@@ -47,8 +43,9 @@ Do not share it.
 2. Install geekmagic-hacs in Home Assistant and add the clock by that address.
 3. Leave animations off: only 240x240 baseline JPEGs are accepted.
 
-If the clock cannot reach your network, it opens a hotspot named
-`sdpro-test-fallback`, after `name` in `sdpro.yaml`.
+There is no fallback hotspot. Before you change your WiFi name or password, install
+an update with the new ones. Otherwise the clock stays offline until the old network
+is back or you flash it over its serial pins.
 
 The HTTP API on port 80 has no password, like the API it emulates. Anyone on your
 network can change the picture or restart the clock, so do not expose it to the

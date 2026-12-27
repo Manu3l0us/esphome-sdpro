@@ -3,6 +3,7 @@
 substitutions:
   name: sdpro-test
   friendly_name: SD Pro
+  # Your own file must also set wifi_ssid, wifi_password and api_key: see example.yaml
 
 esphome:
   name: ${name}
@@ -22,7 +23,7 @@ logger:
 
 api:
   encryption:
-    key: !secret sdpro_api_key
+    key: ${api_key}
 
 ota:
   - platform: esphome
@@ -31,12 +32,8 @@ ota:
 safe_mode:
 
 wifi:
-  ssid: !secret wifi_ssid
-  password: !secret wifi_password
-  # Way back in if the network changes: join this hotspot and update over OTA at 192.168.4.1
-  ap:
-    ssid: ${name}-fallback
-    password: !secret sdpro_ap_password
+  ssid: ${wifi_ssid}
+  password: ${wifi_password}
 
 spi:
   clk_pin: GPIO14
