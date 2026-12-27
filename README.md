@@ -34,6 +34,10 @@ uptime, free memory and frame draw time, and a restart button.
    firmware and SmartClock-OSS refuse ESPHome's default, `dout`.
 5. Once the clock runs ESPHome, update it with `esphome run sdpro.yaml`.
 
+`sdpro.yaml` gets the component from this repository on GitHub, so that file and
+`secrets.yaml` are all you need. To build your own changes to the component, set
+`source` in `sdpro.yaml` to `{type: local, path: components}`.
+
 The compiled `.bin` contains your WiFi and hotspot passwords in readable form.
 Do not share it.
 
@@ -54,7 +58,7 @@ internet.
 
 ```yaml
 external_components:
-  - source: github://Manu3l0us/esphome-sdpro
+  - source: github://Manu3l0us/esphome-sdpro@main
     components: [geekmagic_frame]
 ```
 

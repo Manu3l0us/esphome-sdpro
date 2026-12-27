@@ -14,7 +14,8 @@ esp8266:
   restore_from_flash: false        # do not save light state to flash either
 
 external_components:
-  - source: {type: local, path: components}
+  - source: github://Manu3l0us/esphome-sdpro@main
+    components: [geekmagic_frame]
 
 logger:
   baud_rate: 0                     # GPIO2 is the panel's reset line
