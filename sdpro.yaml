@@ -17,6 +17,7 @@ esp8266:
 external_components:
   - source: github://Manu3l0us/esphome-sdpro@main
     components: [geekmagic_frame]
+    refresh: 0s                    # a day-old copy may not know the options used below
 
 logger:
   baud_rate: 0                     # GPIO2 is the panel's reset line
