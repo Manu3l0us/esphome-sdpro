@@ -29,6 +29,9 @@ class GeekMagicFrame : public Component,
   void on_shutdown() override;
   float get_setup_priority() const override { return setup_priority::AFTER_WIFI; }
 
+  // Changes the panel's voltages and gamma until the next restart
+  void tune_panel(uint8_t vcom, uint8_t vrh, bool ips_gamma);
+
   // For template sensors in YAML
   uint32_t frames() const { return this->frames_; }
   uint32_t last_frame_ms() const { return this->last_frame_ms_; }
@@ -57,6 +60,7 @@ class GeekMagicFrame : public Component,
 
   // Panel
   void command_(uint8_t cmd, const uint8_t *data = nullptr, size_t len = 0);
+  void send_table_(const uint8_t *table, size_t size);
   void init_panel_();
   void draw_block_(int x, int y, int w, int h, const uint8_t *pixels);
   void fill_(uint32_t color);

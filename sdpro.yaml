@@ -15,7 +15,7 @@ esp8266:
   restore_from_flash: false        # do not save light state to flash either
 
 external_components:
-  - source: github://Manu3l0us/esphome-sdpro@main
+  - source: github://Manu3l0us/esphome-sdpro@color-test
     components: [geekmagic_frame]
 
 logger:
@@ -80,3 +80,44 @@ sensor:
 button:
   - platform: restart
     name: Restart
+
+# Color test: live panel settings, back to stock at every restart
+script:
+  - id: tune_panel
+    mode: restart
+    then:
+      - lambda: |-
+          id(frame).tune_panel((uint8_t) id(panel_vcom).state, (uint8_t) id(panel_vrh).state,
+                               id(panel_gamma).active_index().value_or(0) == 1);
+
+number:
+  - platform: template
+    id: panel_vcom
+    name: Panel VCOM
+    optimistic: true
+    min_value: 16
+    max_value: 48
+    step: 1
+    initial_value: 40              # 0x28
+    on_value:
+      - script.execute: tune_panel
+  - platform: template
+    id: panel_vrh
+    name: Panel contrast voltage
+    optimistic: true
+    min_value: 11
+    max_value: 24
+    step: 1
+    initial_value: 16              # 0x10
+    on_value:
+      - script.execute: tune_panel
+
+select:
+  - platform: template
+    id: panel_gamma
+    name: Panel gamma
+    optimistic: true
+    options: [Stock, IPS]
+    initial_option: Stock
+    on_value:
+      - script.execute: tune_panel

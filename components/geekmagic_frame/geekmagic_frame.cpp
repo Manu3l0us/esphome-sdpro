@@ -379,10 +379,21 @@ static const uint8_t INIT[] PROGMEM = {
     0xC4, 1,  0x20,                                      //
     0xC6, 1,  0x0F,                                      // 60 Hz
     0xD0, 2,  0xA4, 0xA1,                                // power
+};
+
+static const uint8_t STOCK_GAMMA[] PROGMEM = {
     0xE0, 14, 0xD0, 0x00, 0x02, 0x07, 0x0A, 0x28, 0x32,  // gamma +
     0x44, 0x42, 0x06, 0x0E, 0x12, 0x14, 0x17,            //
     0xE1, 14, 0xD0, 0x00, 0x02, 0x07, 0x0A, 0x28, 0x31,  // gamma -
     0x54, 0x47, 0x0E, 0x1C, 0x17, 0x1B, 0x1E,            //
+};
+
+// Common for 240x240 IPS modules with this controller
+static const uint8_t IPS_GAMMA[] PROGMEM = {
+    0xE0, 14, 0xD0, 0x04, 0x0D, 0x11, 0x13, 0x2B, 0x3F,  // gamma +
+    0x54, 0x4C, 0x18, 0x0D, 0x0B, 0x1F, 0x23,            //
+    0xE1, 14, 0xD0, 0x04, 0x0C, 0x11, 0x13, 0x2C, 0x3F,  // gamma -
+    0x44, 0x51, 0x2F, 0x1F, 0x1F, 0x20, 0x23,            //
 };
 
 void GeekMagicFrame::command_(uint8_t cmd, const uint8_t *data, size_t len) {
@@ -393,6 +404,30 @@ void GeekMagicFrame::command_(uint8_t cmd, const uint8_t *data, size_t len) {
   if (len > 0)
     this->write_array(data, len);
   this->disable();
+}
+
+void GeekMagicFrame::send_table_(const uint8_t *table, size_t size) {
+  for (size_t i = 0; i < size;) {
+    uint8_t cmd = progmem_read_byte(&table[i++]);
+    uint8_t len = progmem_read_byte(&table[i++]);
+    uint8_t data[14];
+    for (uint8_t j = 0; j < len; j++)
+      data[j] = progmem_read_byte(&table[i++]);
+    this->command_(cmd, data, len);
+  }
+}
+
+void GeekMagicFrame::tune_panel(uint8_t vcom, uint8_t vrh, bool ips_gamma) {
+  if (this->pool_ == nullptr)  // not set up yet
+    return;
+  this->command_(0xBB, &vcom, 1);
+  this->command_(0xC3, &vrh, 1);
+  if (ips_gamma) {
+    this->send_table_(IPS_GAMMA, sizeof(IPS_GAMMA));
+  } else {
+    this->send_table_(STOCK_GAMMA, sizeof(STOCK_GAMMA));
+  }
+  ESP_LOGI(TAG, "Panel: VCOM 0x%02X, VRH 0x%02X, %s gamma", vcom, vrh, ips_gamma ? "IPS" : "stock");
 }
 
 void GeekMagicFrame::init_panel_() {
@@ -408,14 +443,8 @@ void GeekMagicFrame::init_panel_() {
   delay(150);
   this->command_(0x11);  // sleep out
   delay(120);
-  for (size_t i = 0; i < sizeof(INIT);) {
-    uint8_t cmd = progmem_read_byte(&INIT[i++]);
-    uint8_t len = progmem_read_byte(&INIT[i++]);
-    uint8_t data[14];
-    for (uint8_t j = 0; j < len; j++)
-      data[j] = progmem_read_byte(&INIT[i++]);
-    this->command_(cmd, data, len);
-  }
+  this->send_table_(INIT, sizeof(INIT));
+  this->send_table_(STOCK_GAMMA, sizeof(STOCK_GAMMA));
   uint8_t madctl = this->bgr_ ? 0x08 : 0x00;
   this->command_(0x36, &madctl, 1);
   this->command_(this->invert_ ? 0x21 : 0x20);
