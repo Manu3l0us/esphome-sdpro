@@ -15,7 +15,7 @@ esp8266:
   restore_from_flash: false        # do not save light state to flash either
 
 external_components:
-  - source: github://Manu3l0us/esphome-sdpro@main
+  - source: github://Manu3l0us/esphome-sdpro@image-tuning
     components: [geekmagic_frame]
 
 logger:
@@ -80,3 +80,31 @@ sensor:
 button:
   - platform: restart
     name: Restart
+
+# Image test: live correction, back to neutral at every restart
+script:
+  - id: tune_image
+    then:
+      - lambda: id(frame).set_image_tuning(id(image_gamma).state, id(image_saturation).state);
+
+number:
+  - platform: template
+    id: image_gamma
+    name: Image gamma
+    optimistic: true
+    min_value: 0.6
+    max_value: 2.0
+    step: 0.05
+    initial_value: 1.0
+    on_value:
+      - script.execute: tune_image
+  - platform: template
+    id: image_saturation
+    name: Image saturation
+    optimistic: true
+    min_value: 0.5
+    max_value: 2.0
+    step: 0.05
+    initial_value: 1.0
+    on_value:
+      - script.execute: tune_image

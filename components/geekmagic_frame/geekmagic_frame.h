@@ -22,6 +22,8 @@ class GeekMagicFrame : public Component,
   void set_light(light::LightState *light) { this->light_ = light; }
   void set_bgr(bool bgr) { this->bgr_ = bgr; }
   void set_invert(bool invert) { this->invert_ = invert; }
+  // Also at runtime: the next frame uses it, and geekmagic-hacs is made to send one
+  void set_image_tuning(float gamma, float saturation);
 
   void setup() override;
   void loop() override;
@@ -79,6 +81,8 @@ class GeekMagicFrame : public Component,
   void *pool_{nullptr};
   const uint8_t *frame_{nullptr};  // JPEG in RAM while it is drawn; null when it is streamed
   size_t frame_left_{0};
+  uint16_t tone_[256];         // 8-bit value to panel range (0-252) times 256, with gamma
+  int32_t saturation_{256};    // times 256
   int theme_{THEME_IMAGE};
   bool showing_frame_{false};
   uint32_t shown_ip_{0};

@@ -1,6 +1,7 @@
 #include "geekmagic_frame.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -262,18 +263,35 @@ size_t GeekMagicFrame::jpeg_in(JDEC *jd, uint8_t *buf, size_t len) {
 // bits over neighboring pixels, or dark gradients would show as bands with a wrong hue.
 static const uint8_t DITHER[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
 
+void GeekMagicFrame::set_image_tuning(float gamma, float saturation) {
+  for (int i = 0; i < 256; i++)
+    this->tone_[i] = (uint16_t) lroundf(powf(i / 255.0f, gamma) * 255.0f * 253.0f);
+  this->saturation_ = lroundf(saturation * 256.0f);
+  if (this->showing_frame_) {
+    this->showing_frame_ = false;  // /app.json now asks for a new frame
+    this->status_drawn_ = true;    // keep what is on screen until it comes
+    this->shown_ip_ = (uint32_t) WiFi.localIP();
+  }
+}
+
 int GeekMagicFrame::jpeg_out(JDEC *jd, void *bitmap, JRECT *rect) {
+  auto *self = static_cast<GeekMagicFrame *>(jd->device);
+  const int32_t saturation = self->saturation_;
   auto *p = static_cast<uint8_t *>(bitmap);
   for (int y = rect->top; y <= rect->bottom; y++) {
     const uint8_t *row = DITHER[y & 3];
     for (int x = rect->left; x <= rect->right; x++) {
       const uint32_t add = row[x & 3] * 64u + 32u;
+      if (saturation != 256) {
+        const int32_t gray = (p[0] * 77 + p[1] * 150 + p[2] * 29) >> 8;
+        for (int i = 0; i < 3; i++)
+          p[i] = std::max<int32_t>(0, std::min<int32_t>(255, gray + (p[i] - gray) * saturation / 256));
+      }
       for (int i = 0; i < 3; i++, p++)
-        *p = (*p * 253u + add) >> 8;  // 0-255 to 0-252, plus up to one 6-bit step
+        *p = (self->tone_[*p] + add) >> 8;  // 0-255 to 0-252, plus up to one 6-bit step
     }
   }
-  static_cast<GeekMagicFrame *>(jd->device)
-      ->draw_block_(rect->left, rect->top, rect->right - rect->left + 1, rect->bottom - rect->top + 1,
+  self->draw_block_(rect->left, rect->top, rect->right - rect->left + 1, rect->bottom - rect->top + 1,
                     static_cast<const uint8_t *>(bitmap));
   App.feed_wdt();
   return 1;
