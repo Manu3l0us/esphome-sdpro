@@ -43,6 +43,9 @@ Do not share it.
 2. Install geekmagic-hacs in Home Assistant and add the clock by that address.
 3. Leave animations off: only 240x240 baseline JPEGs are accepted.
 
+The clock comes back with its last brightness after a power cut. A change is saved
+within about a minute.
+
 There is no fallback hotspot. Before you change your WiFi name or password, install
 an update with the new ones. Otherwise the clock stays offline until the old network
 is back or you flash it over its serial pins.
@@ -70,6 +73,8 @@ It needs `spi`, `wifi` and a `light` for the backlight; see `sdpro.yaml`.
 | `port` | `80` | HTTP port |
 | `color_order` | `bgr` | `bgr` or `rgb` |
 | `invert_colors` | `true` | Color inversion of the panel |
+| `gamma` | `1.0` | Above 1 darkens midtones; `sdpro.yaml` uses 1.2 |
+| `saturation` | `1.0` | Above 1 makes colors stronger; `sdpro.yaml` uses 1.15 |
 
 ## Tests
 

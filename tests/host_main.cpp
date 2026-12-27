@@ -11,7 +11,7 @@ int main(int argc, char **argv) {
   signal(SIGHUP, [](int) { update = 1; });  // an OTA update: 1 s without loop(), then the shutdown hook
   light::LightState light; GPIOPin dc, rst;
   geekmagic_frame::GeekMagicFrame f(atoi(argv[1]));
-  f.set_light(&light); f.set_dc_pin(&dc); f.set_reset_pin(&rst);
+  f.set_light(&light); f.set_dc_pin(&dc); f.set_reset_pin(&rst); f.set_image_tuning(1, 1);
   f.setup();
   while (true) {
     f.loop(); delay(1);

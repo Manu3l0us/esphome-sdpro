@@ -19,6 +19,9 @@ from esphome.const import (
     CONF_RESET_PIN,
 )
 
+CONF_GAMMA = "gamma"
+CONF_SATURATION = "saturation"
+
 DEPENDENCIES = ["spi", "wifi", "light"]
 
 ns = cg.esphome_ns.namespace("geekmagic_frame")
@@ -37,6 +40,9 @@ CONFIG_SCHEMA = cv.All(
                 "rgb", "bgr", lower=True
             ),
             cv.Optional(CONF_INVERT_COLORS, default=True): cv.boolean,
+            # Corrections for a pale panel: above 1 for darker midtones and stronger colors
+            cv.Optional(CONF_GAMMA, default=1.0): cv.float_range(min=0.5, max=3.0),
+            cv.Optional(CONF_SATURATION, default=1.0): cv.float_range(min=0.0, max=3.0),
         }
     )
     .extend(cv.COMPONENT_SCHEMA)
@@ -55,3 +61,4 @@ async def to_code(config):
     cg.add(var.set_light(await cg.get_variable(config[CONF_LIGHT_ID])))
     cg.add(var.set_bgr(config[CONF_COLOR_ORDER] == "bgr"))
     cg.add(var.set_invert(config[CONF_INVERT_COLORS]))
+    cg.add(var.set_image_tuning(config[CONF_GAMMA], config[CONF_SATURATION]))

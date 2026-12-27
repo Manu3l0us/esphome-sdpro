@@ -12,7 +12,7 @@ esphome:
 esp8266:
   board: esp12e
   board_flash_mode: dio            # stock and SmartClock-OSS updaters refuse the default (dout)
-  restore_from_flash: false        # do not save light state to flash either
+  restore_from_flash: true         # keeps the brightness through a power cut; only written when it changes
 
 external_components:
   - source: github://Manu3l0us/esphome-sdpro@main
@@ -51,7 +51,7 @@ light:
     id: backlight
     name: Backlight
     output: backlight_pwm
-    restore_mode: ALWAYS_ON
+    restore_mode: RESTORE_AND_ON   # last brightness, always on
     default_transition_length: 0s
 
 geekmagic_frame:
@@ -60,6 +60,8 @@ geekmagic_frame:
   dc_pin: GPIO0
   reset_pin: GPIO2
   light_id: backlight
+  gamma: 1.2                       # the panel shows midtones too pale
+  saturation: 1.15
 
 sensor:
   - platform: wifi_signal
