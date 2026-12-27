@@ -364,7 +364,7 @@ void GeekMagicFrame::handle_upload_() {
 
 // ---------------------------------------------------------------------- panel
 
-// The init sequence of the stock SD Pro firmware, but with 18-bit color, plus 0xB6 and
+// The init sequence of the stock SD Pro firmware, but with 18-bit color and a lower VRH, plus 0xB6 and
 // 0xB0 as TFT_eSPI sends them: command, length, data.
 static const uint8_t INIT[] PROGMEM = {
     0xB6, 2,  0x0A, 0x82,                                //
@@ -375,7 +375,7 @@ static const uint8_t INIT[] PROGMEM = {
     0xBB, 1,  0x28,                                      // VCOM
     0xC0, 1,  0x0C,                                      //
     0xC2, 2,  0x01, 0xFF,                                //
-    0xC3, 1,  0x10,                                      //
+    0xC3, 1,  0x00,                                      // VRH: lowest, the stock 0x10 looks pale
     0xC4, 1,  0x20,                                      //
     0xC6, 1,  0x0F,                                      // 60 Hz
     0xD0, 2,  0xA4, 0xA1,                                // power
