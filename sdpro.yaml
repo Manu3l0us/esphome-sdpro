@@ -8,6 +8,10 @@ substitutions:
 esphome:
   name: ${name}
   friendly_name: ${friendly_name}
+  on_boot:
+    priority: -100                 # once the panel is set up
+    then:
+      - script.execute: tune_panel
 
 esp8266:
   board: esp12e
@@ -81,7 +85,7 @@ button:
   - platform: restart
     name: Restart
 
-# Color test: live panel settings, back to stock at every restart
+# Color test: live panel settings, back to these initial values at every restart
 script:
   - id: tune_panel
     mode: restart
@@ -98,17 +102,17 @@ number:
     min_value: 16
     max_value: 48
     step: 1
-    initial_value: 40              # 0x28
+    initial_value: 27
     on_value:
       - script.execute: tune_panel
   - platform: template
     id: panel_vrh
     name: Panel contrast voltage
     optimistic: true
-    min_value: 11
+    min_value: 0
     max_value: 24
     step: 1
-    initial_value: 16              # 0x10
+    initial_value: 11
     on_value:
       - script.execute: tune_panel
 
@@ -118,6 +122,6 @@ select:
     name: Panel gamma
     optimistic: true
     options: [Stock, IPS]
-    initial_option: Stock
+    initial_option: IPS
     on_value:
       - script.execute: tune_panel
